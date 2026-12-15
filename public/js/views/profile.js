@@ -131,7 +131,7 @@ export function renderProfile(view) {
     $('#p-upload', view).onclick = () => file.click();
     file.onchange = async () => {
       const picked = file.files[0];
-      file.value = ''; // so choosing the same file again still opens the editor
+      file.value = '';
       if (!picked) return;
       if (!/^image\/(png|jpe?g|webp|gif)$/.test(picked.type)) return toast('Choose a PNG, JPG, WEBP or GIF image.', { error: true });
       if (picked.size > 25 * 1024 * 1024) return toast('That image is too large (max 25 MB).', { error: true });
@@ -141,7 +141,7 @@ export function renderProfile(view) {
       } catch (err) {
         return toast(err.message, { error: true });
       }
-      if (!cropped) return; // cancelled: the current photo stays
+      if (!cropped) return;
       const fd = new FormData();
       fd.append('avatar', cropped, 'avatar.jpg');
       busy($('#p-upload', view), async () => {

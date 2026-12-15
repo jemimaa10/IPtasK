@@ -58,7 +58,6 @@ export function renderGroup(view, route) {
       <nav class="tabs">${Object.entries(TABS)
         .map(([key, t]) => `<a href="#/group/${groupId}/${key}" data-tab="${key}" class="${key === tab ? 'active' : ''}">${t.label}</a>`)
         .join('')}</nav>`;
-    // Leader: tap the photo to add, change or remove it.
     const photo = $('[data-edit]', head);
     if (photo) {
       photo.onclick = async () => {

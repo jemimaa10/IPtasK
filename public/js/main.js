@@ -73,7 +73,6 @@ app.renderSidebar = () => {
   $('#me-card-btn').onclick = (e) => toggleMeCard(e.currentTarget);
 };
 
-/** Mobile: the sidebar's group list, as a bottom sheet. */
 function openGroupSheet() {
   const current = parseRoute();
   const { modal, close } = openModal(`
@@ -101,7 +100,6 @@ app.logout = async () => {
   disconnectLive();
   store.me = null;
   announceAccount();
-  // Back to the landing page; its Log in / Get started buttons lead into the app again.
   location.replace('/');
 };
 
@@ -146,7 +144,6 @@ function route() {
   }
   app.renderSidebar();
 
-  // Switching tabs inside the same group keeps the group view mounted.
   if (r.name === 'group' && lastGroupId === r.id && cleanup?.switchTab) {
     cleanup.switchTab(r.tab);
     return;
@@ -157,21 +154,18 @@ function route() {
   const view = $('#view');
   view.innerHTML = '';
   window.scrollTo(0, 0);
-  document.querySelector('.shell > div')?.scrollTo(0, 0); // light mode scrolls inside the panel
+  document.querySelector('.shell > div')?.scrollTo(0, 0);
   const renderers = { home: renderHome, notifications: renderNotifications, profile: renderProfile, group: renderGroup, user: renderUser };
   cleanup = renderers[r.name](view, r) || null;
 }
 
-// The installed app (APK / home-screen icon) opens /app#/home. The very first time on a device, someone
-// who is not logged in sees the landing page first; its Log in / Get started buttons come back here.
-// Afterwards the app opens straight on the login screen (or Home once logged in).
 const INTRO_KEY = 'iptask-intro-seen';
 function showLandingFirst() {
   let seen = true;
   try {
     seen = localStorage.getItem(INTRO_KEY) === '1';
     localStorage.setItem(INTRO_KEY, '1');
-  } catch { /* storage blocked: never redirect, or it would loop */ }
+  } catch {  }
   const explicit = ['login', 'register', 'recover'].includes(location.hash.replace(/^#\//, '').split('/')[0]);
   if (seen || explicit) return false;
   location.replace('/');
@@ -204,22 +198,18 @@ async function start() {
 }
 app.start = start;
 
-// Tabs of one browser share the login cookie. When another tab logs in as someone else (or logs out),
-// this tab would keep showing the old name while the server answers as the new account, which hides
-// buttons like Checked/Revision. So every tab follows the account change.
 const ACCOUNT_KEY = 'iptask-account';
 function announceAccount() {
-  try { localStorage.setItem(ACCOUNT_KEY, String(store.me?.id ?? '')); } catch { /* storage blocked */ }
+  try { localStorage.setItem(ACCOUNT_KEY, String(store.me?.id ?? '')); } catch {  }
 }
 function followAccount(id) {
   if (id === String(store.me?.id ?? '')) return;
-  disconnectLive(); // the live updates still belong to the old account
+  disconnectLive();
   start().then(() => toast(id ? 'You logged in with another account in a different tab, so this tab switched too.' : 'You logged out in another tab.'));
 }
 window.addEventListener('storage', (e) => {
   if (e.key === ACCOUNT_KEY) followAccount(e.newValue || '');
 });
-// Fallback for browsers that block storage events: re-check when the tab comes back into view.
 document.addEventListener('visibilitychange', async () => {
   if (document.hidden || !store.me) return;
   try {
@@ -247,7 +237,6 @@ bus.on('notification', (n) => {
   if (['mission', 'verified', 'invite_response', 'removed', 'leader', 'label', 'redeem'].includes(n.type)) app.refreshGroups();
 });
 
-/** Through the service worker when possible: `new Notification()` is not allowed on Android. */
 async function showNative(n, go) {
   const title = `IPtasK — ${n.title}`;
   const options = { body: n.body, icon: '/brand/app-icon-light-192.png', tag: `n${n.id}`, data: { link: n.link } };
@@ -255,7 +244,6 @@ async function showNative(n, go) {
     const reg = await navigator.serviceWorker?.getRegistration();
     if (reg) return await reg.showNotification(title, options);
   } catch {
-    // fall through to the page-level notification
   }
   const native = new Notification(title, options);
   native.onclick = () => {

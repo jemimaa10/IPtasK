@@ -12,12 +12,10 @@ import { userStats } from '../stats.js';
 const router = Router();
 const USERNAME_RE = /^[a-zA-Z0-9_.]{3,30}$/;
 
-// Failed logins: 5 per username+IP and 30 per IP every 15 minutes. Sign-ups: 10 per IP per hour.
 const loginByAccount = attemptLimiter({ max: 5, windowMs: 15 * 60_000 });
 const loginByIp = attemptLimiter({ max: 30, windowMs: 15 * 60_000 });
 const signupByIp = attemptLimiter({ max: 10, windowMs: 60 * 60_000 });
 
-// No 0/O/1/I/L so the code is easy to copy by hand.
 const RECOVERY_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 function newRecoveryCode() {
   const chars = Array.from(crypto.randomBytes(12), (b) => RECOVERY_ALPHABET[b % RECOVERY_ALPHABET.length]);
@@ -41,7 +39,7 @@ router.post('/auth/register', async (req, res) => {
     'INSERT INTO users (username, password_hash, display_name, created_at) VALUES (?, ?, ?, ?)',
     username, await bcrypt.hash(password, 10), username, Date.now()
   );
-  signupByIp.fail(req.ip); // counts every sign-up, not only failures
+  signupByIp.fail(req.ip);
   await createSession(res, user.id);
   res.json({ user: publicUser(user) });
 });
@@ -53,7 +51,6 @@ router.post('/auth/login', async (req, res) => {
   if (wait) return tooManyAttempts(res, wait);
 
   const user = await one('SELECT * FROM users WHERE LOWER(username) = LOWER(?)', username);
-  // Google-only accounts have no password (''), which never matches.
   if (!user?.password_hash || !(await bcrypt.compare(String(req.body.password || ''), user.password_hash))) {
     loginByAccount.fail(accountKey);
     loginByIp.fail(req.ip);
@@ -69,7 +66,6 @@ router.post('/auth/logout', async (req, res) => {
   res.json({ ok: true });
 });
 
-// Forgot password: username + the recovery code the user saved from their profile.
 router.post('/auth/recover', async (req, res) => {
   const username = String(req.body.username || '').trim();
   const accountKey = `recover|${username.toLowerCase()}|${req.ip}`;
@@ -85,7 +81,6 @@ router.post('/auth/recover', async (req, res) => {
     return res.status(400).json({ error: 'That username and recovery code do not match.' });
   }
   loginByAccount.reset(accountKey);
-  // The code is single-use: the user makes a new one from their profile afterwards.
   await run('UPDATE users SET password_hash = ?, recovery_hash = NULL WHERE id = ?', await bcrypt.hash(next, 10), user.id);
   await destroyAllSessions(user.id);
   await createSession(res, user.id);
@@ -124,14 +119,13 @@ router.patch('/me', requireAuth, async (req, res) => {
 });
 
 router.patch('/me/password', requireAuth, async (req, res) => {
-  // Google-only accounts have no password yet, so there is nothing to confirm.
   if (req.user.password_hash && !(await bcrypt.compare(String(req.body.current || ''), req.user.password_hash))) {
     return res.status(400).json({ error: 'Current password is wrong.' });
   }
   const next = String(req.body.next || '');
   if (next.length < 6) return res.status(400).json({ error: 'New password must be at least 6 characters.' });
   await run('UPDATE users SET password_hash = ? WHERE id = ?', await bcrypt.hash(next, 10), req.user.id);
-  await destroyAllSessions(req.user.id, sessionToken(req)); // other devices are logged out
+  await destroyAllSessions(req.user.id, sessionToken(req));
   res.json({ ok: true });
 });
 
@@ -154,15 +148,13 @@ router.delete('/me/avatar', requireAuth, async (req, res) => {
 router.get('/users/search', requireAuth, async (req, res) => {
   const q = String(req.query.q || '').trim();
   if (q.length < 2) return res.json({ users: [] });
-  const like = `%${q.replace(/[\\%_]/g, '\\$&')}%`; // a typed % or _ matches itself
+  const like = `%${q.replace(/[\\%_]/g, '\\$&')}%`;
   const rows = await all(
     `SELECT * FROM users WHERE (username ILIKE ? OR display_name ILIKE ?) AND id != ? ORDER BY username LIMIT 8`,
     like, like, req.user.id
   );
   res.json({ users: rows.map(publicUser) });
 });
-
-// ---------- notifications ----------
 
 router.get('/notifications', requireAuth, async (req, res) => {
   const rows = await all(

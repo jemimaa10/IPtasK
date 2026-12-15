@@ -281,7 +281,7 @@ export function renderMissions(container, ctx) {
   });
 
   load().catch((err) => toast(err.message, { error: true }));
-  const timer = setInterval(draw, 60000); // keep countdowns fresh
+  const timer = setInterval(draw, 60000);
   const off = bus.on('missions:changed', load);
   return () => {
     off();

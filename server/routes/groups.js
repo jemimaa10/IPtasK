@@ -15,7 +15,6 @@ export function membership(groupId, userId) {
   return one('SELECT * FROM group_members WHERE group_id = ? AND user_id = ?', groupId, userId);
 }
 
-/** Loads the group into req.group / req.member, or 404s. Pass leaderOnly to restrict. */
 export const loadGroup = (leaderOnly = false) => async (req, res, next) => {
   const group = await one('SELECT * FROM groups WHERE id = ?', Number(req.params.groupId));
   const member = group && (await membership(group.id, req.user.id));
@@ -36,7 +35,6 @@ async function groupMembers(groupId) {
   )).map((u) => ({ ...publicUser(u), role: u.role, joinedAt: u.joined_at }));
 }
 
-/** Re-checks unfinished proofs after membership changes (a new reviewer joined, or one left). */
 async function refreshOpenMissions(groupId) {
   for (const m of await all("SELECT id FROM missions WHERE group_id = ? AND status IN ('submitted','revision')", groupId)) {
     await refreshMissionStatus(m.id);
@@ -48,7 +46,6 @@ function groupView(group, userId) {
     id: group.id,
     name: group.name,
     description: group.description,
-    // Stored with the user avatars: random names, served by /uploads/avatars/:name.
     avatarUrl: group.avatar_path ? `/uploads/avatars/${group.avatar_path}` : null,
     verifyGraceHours: group.verify_grace_hours,
     reminderEveryDays: group.reminder_every_days,
@@ -125,7 +122,6 @@ router.patch('/groups/:groupId', loadGroup(true), async (req, res) => {
   res.json({ group: groupView(await one('SELECT * FROM groups WHERE id = ?', req.group.id), req.user.id) });
 });
 
-// Group photo (optional): the leader sets or removes it.
 router.post('/groups/:groupId/avatar', loadGroup(true), avatarUpload.single('avatar'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'Choose an image first.' });
   await saveUploads(AVATARS, [req.file]);
@@ -143,16 +139,13 @@ router.delete('/groups/:groupId/avatar', loadGroup(true), async (req, res) => {
 });
 
 router.delete('/groups/:groupId', loadGroup(true), async (req, res) => {
-  // Sent to each member directly: once the group is gone, nobody is a member any more.
   const members = await all('SELECT user_id FROM group_members WHERE group_id = ?', req.group.id);
   await run('DELETE FROM groups WHERE id = ?', req.group.id);
   removeFile(AVATARS, req.group.avatar_path);
-  removeFile(AVATARS, req.group.banner_path); // left over from the dropped banner feature
+  removeFile(AVATARS, req.group.banner_path);
   for (const m of members) await emitToUser(m.user_id, 'group:deleted', { groupId: req.group.id });
   res.json({ ok: true });
 });
-
-// ---------- invites & members ----------
 
 router.post('/groups/:groupId/invites', loadGroup(true), async (req, res) => {
   const invitee = await one('SELECT * FROM users WHERE LOWER(username) = LOWER(?)', String(req.body.username || '').trim());
@@ -206,7 +199,6 @@ router.get('/invites', async (req, res) => {
 
 router.post('/invites/:id/:action(accept|decline)', async (req, res) => {
   const accepted = req.params.action === 'accept';
-  // Claiming the invite in the UPDATE makes a double click count once.
   const invite = await tx(async () => {
     const { row } = await run(
       "UPDATE invites SET status = ? WHERE id = ? AND invitee_id = ? AND status = 'pending' RETURNING *",
@@ -230,7 +222,6 @@ router.post('/invites/:id/:action(accept|decline)', async (req, res) => {
   });
   if (accepted) {
     await emitToGroup(group.id, 'group:changed');
-    // A new reviewer joined: in-progress proofs now need their check too.
     await refreshOpenMissions(group.id);
   }
   res.json({ ok: true, groupId: accepted ? group.id : null });
@@ -247,13 +238,11 @@ router.delete('/groups/:groupId/members/:userId', loadGroup(), async (req, res) 
   }
   await tx(async () => {
     await run('DELETE FROM group_members WHERE group_id = ? AND user_id = ?', req.group.id, targetId);
-    // Unfinished missions of someone who left are no longer meaningful.
     await run(
       `DELETE FROM missions WHERE group_id = ? AND assignee_id = ? AND status NOT IN (${FINAL_STATUSES.map(() => '?').join(',')})`,
       req.group.id, targetId, ...FINAL_STATUSES
     );
   });
-  // Their missing check no longer blocks anyone's verification, and their missing vote no longer blocks a redeem.
   await refreshOpenMissions(req.group.id);
   await reevaluateGroupRedeems(req.group.id);
   if (!isSelf) {
@@ -293,7 +282,6 @@ router.get('/groups/:groupId/leaderboard', loadGroup(), async (req, res) => {
 
 function csvCell(value) {
   let text = value == null ? '' : String(value);
-  // Stop spreadsheet apps from running cell text as a formula.
   if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
   return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
@@ -318,11 +306,8 @@ router.get('/groups/:groupId/export.csv', loadGroup(true), async (req, res) => {
   const safeName = req.group.name.replace(/[^a-z0-9_-]+/gi, '-').replace(/^-|-$/g, '') || 'group';
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', `attachment; filename="iptask-${safeName}-missions.csv"`);
-  // BOM so Excel reads UTF-8 names correctly.
   res.send('﻿' + lines.map((l) => l.map(csvCell).join(',')).join('\r\n'));
 });
-
-// ---------- free chat ----------
 
 router.get('/groups/:groupId/messages', loadGroup(), async (req, res) => {
   const before = Math.floor(Number(req.query.before)) || Number.MAX_SAFE_INTEGER;
@@ -353,8 +338,6 @@ router.post('/groups/:groupId/messages', loadGroup(), async (req, res) => {
   res.json({ message });
 });
 
-// ---------- AI jobdesk splitter ----------
-
 router.post('/groups/:groupId/ai/split', loadGroup(true), async (req, res) => {
   if (!aiEnabled()) return res.status(400).json({ error: 'Add GEMINI_API_KEY to your .env to use the AI planner.' });
   const brief = String(req.body.brief || '').trim();
@@ -373,8 +356,6 @@ router.post('/groups/:groupId/ai/split', loadGroup(true), async (req, res) => {
     res.status(502).json({ error: 'The AI planner could not answer right now. Try again in a moment.' });
   }
 });
-
-// ---------- stories (confessions across my circles) ----------
 
 router.get('/stories', async (req, res) => {
   const rows = await all(

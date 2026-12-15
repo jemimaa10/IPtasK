@@ -1,4 +1,3 @@
-// The Express app, shared by the local server (server/index.js) and Vercel (api/index.js).
 import express from 'express';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -22,14 +21,12 @@ if (TRUST_PROXY) app.set('trust proxy', /^\d+$/.test(TRUST_PROXY) ? Number(TRUST
 app.use(securityHeaders);
 app.use(express.json({ limit: '1mb' }));
 
-// For uptime pings and the host's health check. Touches the database too.
 app.get('/healthz', handle(async (_req, res) => {
   await one('SELECT 1 AS ok');
   res.setHeader('Cache-Control', 'no-store');
   res.json({ ok: true });
 }));
 
-/** Constant-time check of the cron secret, from "Authorization: Bearer …" (Vercel Cron) or ?key=… (cron-job.org). */
 function cronAllowed(req) {
   if (!CRON_SECRET) return false;
   const given = String(req.headers.authorization?.replace(/^Bearer\s+/i, '') || req.query.key || '');
@@ -38,8 +35,6 @@ function cronAllowed(req) {
   return crypto.timingSafeEqual(a, b);
 }
 
-// Serverless hosts have no always-running process: an outside cron calls this every few minutes
-// to send reminders, close deadlines and post confessions. The local server runs it every minute by itself.
 app.get('/api/cron/tick', handle(async (req, res) => {
   if (!cronAllowed(req)) return res.status(401).json({ error: 'Wrong or missing cron key.' });
   const started = Date.now();
@@ -49,7 +44,6 @@ app.get('/api/cron/tick', handle(async (req, res) => {
 }));
 
 const PUBLIC = path.join(ROOT, 'public');
-// Avatar names are random, so anyone with the URL may see it.
 app.get('/uploads/avatars/:name', handle(async (req, res) => {
   const ext = path.extname(req.params.name).toLowerCase();
   const types = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif' };
@@ -57,9 +51,7 @@ app.get('/uploads/avatars/:name', handle(async (req, res) => {
   res.setHeader('Content-Type', types[ext]);
   await sendStoredFile(req, res, AVATARS, req.params.name, { maxAge: 7 * 24 * 3600 });
 }));
-// On Vercel these files come straight from the CDN (vercel.json); locally Express serves them.
 app.get('/app', (_req, res) => res.sendFile(path.join(PUBLIC, 'app.html')));
-// The service worker must never be served stale, or app updates never reach installed clients.
 app.get('/sw.js', (_req, res) => {
   res.setHeader('Cache-Control', 'no-cache');
   res.sendFile(path.join(PUBLIC, 'sw.js'));

@@ -111,7 +111,7 @@ export function renderChat(container, ctx) {
   });
   input.addEventListener('input', () => {
     input.style.height = 'auto';
-    input.style.height = `${Math.min(input.scrollHeight + 2, 140)}px`; // grows with the text, like WhatsApp
+    input.style.height = `${Math.min(input.scrollHeight + 2, 140)}px`;
   });
 
   const off = bus.on('message', (m) => {

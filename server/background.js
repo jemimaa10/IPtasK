@@ -1,11 +1,8 @@
-// Work that may finish after the response (AI hints, roast captions).
-// On Vercel the function is frozen once the response is sent unless the promise is handed to waitUntil.
 let waitUntil = null;
 if (process.env.VERCEL) {
   try {
     ({ waitUntil } = await import('@vercel/functions'));
   } catch {
-    // package missing: fall back to best effort
   }
 }
 

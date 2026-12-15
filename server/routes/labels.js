@@ -8,7 +8,6 @@ import { activeLabelsForUser, activeLabelsForGroup, requestRedeem, castVote } fr
 const router = Router();
 router.use(requireAuth);
 
-/** Public profile: anyone logged in can see someone's labels and track record. */
 router.get('/users/:userId', async (req, res) => {
   const user = await one('SELECT * FROM users WHERE id = ?', Number(req.params.userId));
   if (!user) return res.status(404).json({ error: 'User not found.' });

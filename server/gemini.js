@@ -2,7 +2,6 @@ import { GEMINI_API_KEY, GEMINI_MODELS } from './config.js';
 
 export const aiEnabled = () => Boolean(GEMINI_API_KEY);
 
-// Overloaded (503), rate-limited (429), retired (404) or slow models are skipped for the next one in the list.
 const RETRYABLE = new Set([404, 429, 500, 503]);
 
 async function callModel(model, parts, { json, temperature, timeoutMs }) {
@@ -47,10 +46,6 @@ async function generate(parts, { json = false, temperature = 0.7, timeoutMs = 30
   throw lastError;
 }
 
-/**
- * Suggest a fair split of a group project into one or more missions per member.
- * Returns [{ assigneeId, title, description, deadline (ISO) }].
- */
 export async function splitJobdesk({ groupName, brief, members, startDate, endDate }) {
   const memberList = members.map((m) => `- id ${m.id}: ${m.displayName} (@${m.username})`).join('\n');
   const prompt = `You are the planning assistant of IPtasK, a group study planner for university students.
@@ -109,7 +104,6 @@ const FALLBACK_ROASTS = {
   ],
 };
 
-/** One short, playful (never cruel) line for the confession card. */
 export async function roastLine({ kind, displayName, missionTitle }) {
   const fallback = () => {
     const list = FALLBACK_ROASTS[kind] || FALLBACK_ROASTS.missed_deadline;
@@ -132,9 +126,6 @@ export async function roastLine({ kind, displayName, missionTitle }) {
   }
 }
 
-/**
- * Give verifiers a quick, non-binding hint about whether uploaded screenshots relate to the mission.
- */
 export async function precheckProof({ missionTitle, missionDescription, caption, images }) {
   if (!aiEnabled() || images.length === 0) return null;
   const parts = [

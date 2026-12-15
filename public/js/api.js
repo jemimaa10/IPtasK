@@ -17,7 +17,6 @@ export async function api(path, { method = 'GET', body, form } = {}) {
   return data;
 }
 
-/** Tiny event bus so views can react to socket events without knowing about sockets. */
 const listeners = new Map();
 export const bus = {
   on(event, fn) {
@@ -30,12 +29,9 @@ export const bus = {
   },
 };
 
-// ---------- live updates ----------
-// Long polling: GET /api/events waits on the server until something happens (or ~20 s pass),
-// then the next request starts right away. Paused while the tab is hidden; catches up when it is shown again.
-const openGroups = new Map(); // groupId -> number of views showing it
-let session = null; // { controller } while connected
-let cursor = 0; // last event seen; 0 = ask the server where to start
+const openGroups = new Map();
+let session = null;
+let cursor = 0;
 
 async function pollLoop(current) {
   let failures = 0;
@@ -50,15 +46,14 @@ async function pollLoop(current) {
         credentials: 'same-origin',
         signal: current.controller.signal,
       });
-      if (res.status === 401) return; // logged out
+      if (res.status === 401) return;
       if (!res.ok) throw new Error(`events ${res.status}`);
       const data = await res.json();
       if (session !== current) return;
-      if (cursor === 0) bus.emit('live:connect'); // first answer: views may have missed something while offline
+      if (cursor === 0) bus.emit('live:connect');
       cursor = data.cursor;
       failures = 0;
       for (const e of data.events) {
-        // Group events only reach pages that show that group, like a chat room (group:deleted always does).
         if (e.payload.groupId && e.type !== 'group:deleted' && !openGroups.has(e.payload.groupId)) continue;
         bus.emit(e.type, e.payload);
       }
@@ -70,25 +65,22 @@ async function pollLoop(current) {
   }
 }
 
-/** Start live updates for the logged-in user (safe to call more than once). */
 export function connectLive() {
   if (session) return;
   session = { controller: new AbortController() };
   pollLoop(session);
 }
 
-/** Stop live updates (logout, or the account changed in another tab). */
 export function disconnectLive() {
   session?.controller.abort();
   session = null;
   cursor = 0;
 }
 
-/** A group view is open: receive its chat, feed and mission updates. Returns the "leave" function. */
 export function joinGroupRoom(id) {
   const groupId = Number(id);
   openGroups.set(groupId, (openGroups.get(groupId) || 0) + 1);
-  restartPoll(); // pick up the new group without waiting for the current poll to time out
+  restartPoll();
   return () => {
     const n = (openGroups.get(groupId) || 1) - 1;
     if (n <= 0) openGroups.delete(groupId);
@@ -98,7 +90,7 @@ export function joinGroupRoom(id) {
 
 function restartPoll() {
   if (!session) return;
-  session.controller.abort(); // the cursor stays, so nothing in between is missed
+  session.controller.abort();
   session = null;
   connectLive();
 }

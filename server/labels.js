@@ -1,15 +1,12 @@
-// "Beban <group>" labels: put on a member who missed a jobdesk's deadline, shown on their profile to everyone,
-// and removed only when every other member of that group approves a redeem vote.
 import { one, all, run, tx } from './db.js';
 import { notify, emitToGroup, emitToUser } from './realtime.js';
 import { getUser } from './auth.js';
 
 const HOUR = 3600_000;
-export const REDEEM_COOLDOWN_MS = 24 * HOUR; // after a rejected vote
+export const REDEEM_COOLDOWN_MS = 24 * HOUR;
 
 export const labelText = (groupName) => `Beban ${groupName}`;
 
-/** Called when a mission fails. One active label per user per group; repeat misses raise its count. */
 export async function labelForMissedMission(mission) {
   const group = await one('SELECT * FROM groups WHERE id = ?', mission.group_id);
   if (!group) return null;
@@ -37,7 +34,6 @@ export async function labelForMissedMission(mission) {
   return labelText(group.name);
 }
 
-/** Every other current member of the label's group must approve. */
 async function requiredVoterIds(label) {
   return (await all('SELECT user_id FROM group_members WHERE group_id = ? AND user_id != ?', label.group_id, label.user_id))
     .map((r) => r.user_id);
@@ -57,7 +53,6 @@ function lastRejection(labelId) {
 const labelWithGroup = (labelId) =>
   one('SELECT l.*, g.name AS group_name FROM labels l JOIN groups g ON g.id = l.group_id WHERE l.id = ?', labelId);
 
-/** Close the request if it is decided: any reject → rejected, every required voter approved → label removed. */
 export async function evaluateRedeem(requestId) {
   const request = await one('SELECT * FROM redeem_requests WHERE id = ?', requestId);
   if (!request || request.status !== 'open') return request?.status ?? null;
@@ -73,7 +68,6 @@ export async function evaluateRedeem(requestId) {
   if (status === 'open') return status;
 
   const now = Date.now();
-  // Only the first caller to close it sends the notifications (two last votes can arrive at once).
   const closed = await tx(async () => {
     const { changes } = await run(
       "UPDATE redeem_requests SET status = ?, closed_at = ? WHERE id = ? AND status = 'open'",
@@ -103,7 +97,6 @@ export async function evaluateRedeem(requestId) {
   return status;
 }
 
-/** Membership changed: a voter who left no longer blocks the vote. */
 export async function reevaluateGroupRedeems(groupId) {
   for (const r of await all(
     `SELECT r.id FROM redeem_requests r JOIN labels l ON l.id = r.label_id WHERE l.group_id = ? AND r.status = 'open'`,
@@ -139,7 +132,6 @@ export async function requestRedeem(labelId, userId, message) {
       actorId: userId,
     });
   }
-  // Nobody else in the group → nothing to wait for.
   const status = await evaluateRedeem(requestId);
   await emitToGroup(label.group_id, 'group:changed');
   return { requestId, status };
@@ -164,7 +156,6 @@ export async function castVote(requestId, voterId, approve) {
   return { status };
 }
 
-/** API shape of a label, from the point of view of `viewerId`. */
 export async function labelView(label, viewerId) {
   const request = await openRequest(label.id);
   let redeem = null;

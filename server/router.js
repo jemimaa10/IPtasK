@@ -1,6 +1,5 @@
 import express from 'express';
 
-/** Passes errors from async handlers to Express (Express 4 only catches errors thrown synchronously). */
 export const handle = (fn) =>
   typeof fn !== 'function' || fn.length === 4
     ? fn
@@ -13,7 +12,6 @@ export const handle = (fn) =>
         }
       };
 
-/** express.Router() whose route handlers and middleware may be async. */
 export function Router() {
   const router = express.Router();
   for (const method of ['get', 'post', 'patch', 'put', 'delete', 'use', 'all']) {

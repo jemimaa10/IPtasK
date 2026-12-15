@@ -1,11 +1,7 @@
 import { IS_PROD } from './config.js';
 
-/**
- * In-memory limiter for failed attempts (login, password reset).
- * Fine for a single server process; resets on restart.
- */
 export function attemptLimiter({ max, windowMs }) {
-  const hits = new Map(); // key -> { count, resetAt }
+  const hits = new Map();
 
   setInterval(() => {
     const now = Date.now();
@@ -13,7 +9,6 @@ export function attemptLimiter({ max, windowMs }) {
   }, windowMs).unref();
 
   return {
-    /** Milliseconds until the key may try again, or 0 if allowed. */
     blockedFor(key) {
       const h = hits.get(key);
       if (!h || h.resetAt <= Date.now()) return 0;
@@ -40,7 +35,6 @@ export function tooManyAttempts(res, ms) {
 export const CSP = [
   "default-src 'self'",
   "script-src 'self'",
-  // Views build markup with inline style attributes.
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob:",

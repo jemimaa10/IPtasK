@@ -43,7 +43,6 @@ async function missionView(m, group) {
     graceEnd: graceEnd(m, group),
     status: m.status,
     seriesId: m.series_id,
-    // null = follows the group's default
     reminderEveryDays: m.reminder_every_days,
     effectiveReminderDays: m.reminder_every_days ?? group?.reminder_every_days ?? 1,
     createdAt: m.created_at,
@@ -79,7 +78,7 @@ async function insertMissions(group, creator, items) {
     }
     return out;
   });
-  for (const id of ids) await markDailyReminderSent(id); // first daily reminder arrives tomorrow
+  for (const id of ids) await markDailyReminderSent(id);
 
   const byAssignee = new Map();
   items.forEach((it) => byAssignee.set(it.assigneeId, [...(byAssignee.get(it.assigneeId) || []), it]));
@@ -109,12 +108,10 @@ async function validateMissionInput(group, body) {
     return { error: 'The assignee must be a member of this group.' };
   }
   if (!deadline || deadline <= Date.now() + 60_000) return { error: `Deadline for "${title}" must be in the future.` };
-  // "group" or missing = follow the group's default.
   const reminderEveryDays = body.reminderEveryDays === 'group' ? null : parseReminderDays(body.reminderEveryDays, null);
   return { title, description, assigneeId, deadline, reminderEveryDays };
 }
 
-// ---------- missions ----------
 
 router.get('/groups/:groupId/missions', loadGroup(), async (req, res) => {
   const rows = await all('SELECT * FROM missions WHERE group_id = ? ORDER BY deadline', req.group.id);
@@ -247,7 +244,6 @@ router.get('/me/missions', async (req, res) => {
   });
 });
 
-// ---------- proof of work ----------
 
 router.post('/missions/:missionId/proofs', proofUpload.array('files', 6), async (req, res) => {
   const files = req.files || [];
@@ -259,7 +255,6 @@ router.post('/missions/:missionId/proofs', proofUpload.array('files', 6), async 
   if (Date.now() >= mission.deadline) return fail(400, 'The deadline has passed. Uploads are closed.');
   if (files.length === 0) return fail(400, 'Attach at least one screenshot or file as proof.');
 
-  // Files are only written to storage once the upload is allowed.
   await saveUploads(PROOFS, files);
   const caption = String(req.body.caption || '').trim().slice(0, 1000);
   let proofId;
@@ -299,7 +294,6 @@ router.post('/missions/:missionId/proofs', proofUpload.array('files', 6), async 
   await emitToGroup(group.id, 'missions:changed');
   res.json({ proofId });
 
-  // AI hint for reviewers, after the response (it can take a few seconds).
   const images = files
     .filter((f) => /^image\/(png|jpe?g|webp)$/.test(f.mimetype) && f.size <= 4 * 1024 * 1024)
     .slice(0, 3)
@@ -434,7 +428,6 @@ router.get('/groups/:groupId/feed', loadGroup(), async (req, res) => {
   res.json({ items, nextBefore: items.length === LIMIT ? items.at(-1).createdAt : null });
 });
 
-// Proof files are private to the group.
 router.get('/files/:name', async (req, res) => {
   const file = await one(
     `SELECT pf.*, p.group_id FROM proof_files pf JOIN proofs p ON p.id = pf.proof_id WHERE pf.stored_name = ?`,

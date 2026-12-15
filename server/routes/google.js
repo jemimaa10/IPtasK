@@ -1,7 +1,3 @@
-// "Continue with Google" (OAuth 2.0 authorization code flow, no extra dependencies).
-//   GET /api/auth/google              → sign in / sign up
-//   GET /api/auth/google?mode=link    → connect Google to the logged-in account (from Profile)
-//   GET /api/auth/google/callback     → Google sends the user back here
 import { Router } from '../router.js';
 import crypto from 'node:crypto';
 import { one, run } from '../db.js';
@@ -15,7 +11,6 @@ const enabled = () => Boolean(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET);
 
 const redirectUri = (req) => `${PUBLIC_URL || `${req.protocol}://${req.get('host')}`}/api/auth/google/callback`;
 
-/** Back to the SPA, with an error the login/profile page shows once. */
 function back(res, hash, error) {
   res.redirect(error ? `/app?auth_error=${encodeURIComponent(error)}${hash}` : `/app${hash}`);
 }
@@ -42,7 +37,6 @@ router.get('/auth/google', async (req, res) => {
   res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params}`);
 });
 
-/** Exchanges the code for tokens and returns the verified ID token claims. */
 async function googleProfile(req, code) {
   const resp = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
@@ -58,8 +52,6 @@ async function googleProfile(req, code) {
   });
   const data = await resp.json().catch(() => ({}));
   if (!resp.ok || !data.id_token) throw new Error(data.error_description || 'Google did not accept the sign-in.');
-  // The ID token came straight from Google's token endpoint over TLS, so its signature need not be re-checked
-  // (OpenID Connect Core 3.1.3.7); the audience, issuer and expiry still are.
   const claims = JSON.parse(Buffer.from(data.id_token.split('.')[1], 'base64url').toString('utf8'));
   if (claims.aud !== GOOGLE_CLIENT_ID) throw new Error('Google sign-in was meant for another app.');
   if (!['accounts.google.com', 'https://accounts.google.com'].includes(claims.iss)) throw new Error('Unexpected sign-in issuer.');
@@ -67,10 +59,9 @@ async function googleProfile(req, code) {
   return claims;
 }
 
-/** A free username from the email (or name): letters, numbers, _ and . only, 3–30 characters. */
 async function freeUsername(claims) {
   let base = String(claims.email || claims.name || 'user').split('@')[0]
-    .replace(/[^a-zA-Z0-9_.]/g, '').slice(0, 26); // room for up to 4 digits when taken
+    .replace(/[^a-zA-Z0-9_.]/g, '').slice(0, 26);
   if (base.length < 3) base = `user${base}`;
   const taken = async (name) => Boolean(await one('SELECT 1 FROM users WHERE LOWER(username) = LOWER(?)', name));
   if (!(await taken(base))) return base;
@@ -114,7 +105,6 @@ router.get('/auth/google/callback', async (req, res) => {
     await createSession(res, owner.id);
     return back(res, '#/home');
   }
-  // First time: make an account. They can set a password later from Profile.
   const name = String(claims.name || claims.email?.split('@')[0] || 'New user').trim().slice(0, 40);
   const info = await run(
     "INSERT INTO users (username, password_hash, display_name, google_sub, email, created_at) VALUES (?, '', ?, ?, ?, ?)",

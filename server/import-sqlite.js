@@ -1,10 +1,3 @@
-// One-time move from the old SQLite database (data/iptask.db) to Postgres, plus the uploads/ folder to storage.
-//
-//   npm run import:sqlite                 # data/iptask.db → the database in .env (DATABASE_URL, or local PGlite)
-//   npm run import:sqlite -- other.db     # another SQLite file
-//
-// The target database must be empty (no users yet). Files are copied only when Supabase Storage is configured;
-// with local storage they already sit in uploads/.
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -34,7 +27,6 @@ await tx(async () => {
       console.log(`  ${table.padEnd(16)} (not in the old database, skipped)`);
       continue;
     }
-    // Only columns both sides have (old columns such as missions.last_daily_reminder are left behind).
     const target = new Set((await all('SELECT column_name FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = ?', table)).map((c) => c.column_name));
     const cols = sqlite.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name).filter((c) => target.has(c));
     const rows = sqlite.prepare(`SELECT ${cols.join(', ')} FROM ${table}`).all();
@@ -42,7 +34,6 @@ await tx(async () => {
     for (const row of rows) await run(sql, ...cols.map((c) => (typeof row[c] === 'bigint' ? Number(row[c]) : row[c])));
     console.log(`  ${table.padEnd(16)} ${rows.length} rows`);
   }
-  // Ids were copied as they were; new rows must continue after the highest one.
   for (const table of TABLES) {
     if (!(await one("SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = ? AND column_name = 'id'", table))) continue;
     await exec(`SELECT setval(pg_get_serial_sequence('${table}', 'id'), COALESCE((SELECT MAX(id) FROM ${table}), 0) + 1, false)`);
@@ -75,4 +66,3 @@ if (storageMode === 'supabase') {
 sqlite.close();
 await closeDb();
 console.log('\nDone. Everyone can log in with their old username and password.');
-// No process.exit(): open HTTPS connections to Storage close by themselves (forcing exit can crash libuv on Windows).

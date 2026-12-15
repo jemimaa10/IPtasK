@@ -27,7 +27,6 @@ export async function destroySession(req, res) {
   res.clearCookie(COOKIE, { httpOnly: true, sameSite: 'lax', secure: IS_PROD });
 }
 
-/** Log a user out everywhere (after a password change or reset), optionally keeping one session. */
 export async function destroyAllSessions(userId, exceptToken = null) {
   await run('DELETE FROM sessions WHERE user_id = ? AND token IS DISTINCT FROM ?', userId, exceptToken);
 }
@@ -64,8 +63,7 @@ export function publicUser(u) {
   };
 }
 
-// Views look up the same few users many times per request; keep their public info for a few seconds.
-const userCache = new Map(); // id -> { at, user }
+const userCache = new Map();
 const USER_CACHE_MS = 10_000;
 
 export async function getUser(id) {
@@ -77,7 +75,6 @@ export async function getUser(id) {
   return user;
 }
 
-/** Call after changing a user's name or photo. */
 export function forgetUser(id) {
   userCache.delete(id);
 }

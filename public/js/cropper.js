@@ -1,9 +1,7 @@
-// Profile photo editor: crop (drag, zoom, rotate) → check the result → confirm.
-// Resolves with a 512×512 JPEG Blob when the user confirms, or null when they cancel.
 import { openModal, esc } from './ui.js';
 
-const STAGE = 280;   // on-screen crop square (CSS px)
-const OUTPUT = 512;  // saved avatar size
+const STAGE = 280;
+const OUTPUT = 512;
 const MAX_ZOOM = 4;
 
 function loadImage(file) {
@@ -24,7 +22,6 @@ export async function cropAvatar(file, { name = '', group = false } = {}) {
   const W = img.naturalWidth;
   const H = img.naturalHeight;
 
-  // Image placement: rotation (quarter turns), zoom (1 = just covers the circle), offset of its centre from the stage centre.
   const st = { rot: 0, zoom: 1, x: 0, y: 0 };
   const dims = () => (st.rot % 2 ? [H, W] : [W, H]);
   const scale = () => (STAGE / Math.min(...dims())) * st.zoom;
@@ -37,11 +34,10 @@ export async function cropAvatar(file, { name = '', group = false } = {}) {
     st.y = Math.min(my, Math.max(-my, st.y));
   }
 
-  /** Draws the current crop onto ctx, whose canvas is `size` px square. */
   function paint(ctx, size) {
     const k = size / STAGE;
     ctx.save();
-    ctx.fillStyle = '#ffffff'; // transparent PNGs get a white background in the JPEG
+    ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, size, size);
     ctx.translate(size / 2 + st.x * k, size / 2 + st.y * k);
     ctx.rotate((st.rot * Math.PI) / 2);
@@ -100,7 +96,6 @@ export async function cropAvatar(file, { name = '', group = false } = {}) {
   };
 
   function setZoom(z, cx = 0, cy = 0) {
-    // Zoom around a point (relative to the stage centre) so it stays under the finger / cursor.
     const next = Math.min(MAX_ZOOM, Math.max(1, z));
     const ratio = next / st.zoom;
     st.x = cx + (st.x - cx) * ratio;
@@ -115,7 +110,6 @@ export async function cropAvatar(file, { name = '', group = false } = {}) {
     return [(e.clientX - r.left - r.width / 2) * k, (e.clientY - r.top - r.height / 2) * k];
   };
 
-  // Drag with one pointer, pinch with two.
   const pointers = new Map();
   let pinch = null;
   stage.addEventListener('pointerdown', (e) => {
@@ -208,7 +202,6 @@ export async function cropAvatar(file, { name = '', group = false } = {}) {
       close();
     });
 
-    // Resolve whichever way the modal closes (buttons, Esc, backdrop click).
     new MutationObserver((_, obs) => {
       if (modal.isConnected) return;
       obs.disconnect();

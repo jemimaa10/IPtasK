@@ -1,12 +1,9 @@
-// Group photo: picking, cropping and uploading. Used when creating a group and from the
-// group header (the leader taps the photo).
 import { api } from './api.js';
 import { openModal, confirmDialog, toast } from './ui.js';
 import { cropAvatar } from './cropper.js';
 
 const TYPES = /^image\/(png|jpe?g|webp|gif)$/;
 
-/** Opens the file chooser; resolves with the chosen image file (never resolves if cancelled). */
 function chooseImage() {
   return new Promise((resolve) => {
     const input = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif' });
@@ -15,7 +12,6 @@ function chooseImage() {
   });
 }
 
-/** Lets the user pick and crop a photo. Resolves with a square JPEG Blob, or null (a toast explains why). */
 export async function pickGroupPhoto(groupName = '') {
   const file = await chooseImage();
   if (!TYPES.test(file.type)) return toast('Choose a PNG, JPG, WEBP or GIF image.', { error: true }), null;
@@ -33,7 +29,6 @@ export async function uploadGroupPhoto(groupId, blob) {
   return api(`/groups/${groupId}/avatar`, { method: 'POST', form: fd });
 }
 
-/** Leader, from the group header: add, change or remove the photo. Resolves true when something changed. */
 export async function editGroupPhoto(group) {
   if (group.avatarUrl) {
     const choice = await new Promise((resolve) => {

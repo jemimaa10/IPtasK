@@ -4,7 +4,6 @@ import { $, $$, esc, avatar, timeAgo, fmtDate, fmtSize, countdown, statusPill, o
 import { confessionTweetHtml, downloadConfession } from './confession.js';
 import { prepareUploads } from '../shrink.js';
 
-/** The uploader can't review their own proof, so tell them who still has to. */
 function ownerWaitingHtml(p, end) {
   if (p.author.id !== store.me.id || !p.isLatest || !['submitted', 'revision'].includes(p.mission.status)) return '';
   const pending = p.reviewers.filter((r) => r.state === 'pending').map((r) => esc(r.user.displayName));
@@ -19,7 +18,6 @@ function ownerWaitingHtml(p, end) {
     : '';
 }
 
-/** Upload modal: pick one of my open missions, attach files, add a caption. */
 export function openUploadModal(ctx, missions, preselectId, onDone) {
   const files = [];
   const { modal, close } = openModal(`
@@ -222,7 +220,6 @@ export function renderFeed(container, ctx) {
     loadComposer();
   }
 
-  // Don't wipe a half-written revision when the feed updates in the background.
   function safeRefresh() {
     const typing = $$('.revision-box:not([hidden]) textarea', container).some((t) => t.value.trim());
     if (typing) refreshQueued = true;

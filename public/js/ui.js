@@ -16,7 +16,6 @@ export function el(html) {
   return t.content.firstElementChild;
 }
 
-// ---------- avatars ----------
 
 const PALETTE = ['#a8d8bc', '#8b6cff', '#ff8fa3', '#4ea8ff', '#ffb547', '#3ddc97', '#ff6bd6', '#5eead4'];
 export function colorFor(seed = '') {
@@ -29,7 +28,6 @@ export function initials(name = '?') {
   return ((parts[0]?.[0] || '?') + (parts[1]?.[0] || '')).toUpperCase();
 }
 
-/** A group's photo, or its coloured first letter when none is set. */
 export function groupDot(group, size = 28) {
   const box = `width:${size}px;height:${size}px;border-radius:${Math.round(size * 0.29)}px`;
   if (group?.avatarUrl) return `<img class="group-dot" src="${esc(group.avatarUrl)}" alt="" style="${box}">`;
@@ -37,7 +35,6 @@ export function groupDot(group, size = 28) {
   return `<span class="group-dot" style="${box};font-size:${Math.round(size * 0.44)}px;background:${colorFor(name + group?.id)}">${esc(name[0].toUpperCase())}</span>`;
 }
 
-/** Uploaded photo, or the default initials avatar when none is set. */
 export function avatar(user, size = 40) {
   if (!user) return `<span class="avatar" style="width:${size}px;height:${size}px"></span>`;
   if (user.avatarUrl) {
@@ -46,7 +43,6 @@ export function avatar(user, size = 40) {
   return `<span class="avatar" title="${esc(user.displayName)}" style="width:${size}px;height:${size}px;background:${colorFor(user.username)};font-size:${Math.round(size * 0.4)}px">${esc(initials(user.displayName))}</span>`;
 }
 
-// ---------- time ----------
 
 export function timeAgo(ts) {
   const s = Math.round((Date.now() - ts) / 1000);
@@ -65,7 +61,6 @@ export function fmtClock(ts) {
   return new Date(ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 }
 
-/** "in 2d 4h" style countdown with an urgency class. */
 export function countdown(deadline) {
   const ms = deadline - Date.now();
   if (ms <= 0) return { text: 'deadline passed', cls: 'urgent' };
@@ -77,7 +72,6 @@ export function countdown(deadline) {
   return { text, cls: ms < 86400000 ? 'urgent' : ms < 3 * 86400000 ? 'soon' : '' };
 }
 
-/** Value for <input type="datetime-local"> in local time. */
 export function toLocalInput(ts) {
   const d = new Date(ts);
   const pad = (n) => String(n).padStart(2, '0');
@@ -100,7 +94,6 @@ export const STATUS_LABEL = {
 };
 export const statusPill = (status) => `<span class="pill ${status}">${STATUS_LABEL[status] || status}</span>`;
 
-// ---------- toast & modal ----------
 
 export function toast(title, { body = '', error = false, onClick } = {}) {
   const node = el(`<div class="toast ${error ? 'error' : ''}"><b>${esc(title)}</b>${body ? `<span>${esc(body)}</span>` : ''}</div>`);
@@ -151,7 +144,6 @@ export function confirmDialog(title, body, { confirmText = 'Confirm', danger = f
   });
 }
 
-/** Disable a button and show a spinner while an async action runs. */
 export async function busy(button, fn) {
   const original = button.innerHTML;
   button.disabled = true;
@@ -176,7 +168,6 @@ export const ICONS = {
   logout: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>',
 };
 
-/** Reminder frequency for unfinished jobdesks, in days (0 = off). Must match REMINDER_CHOICES on the server. */
 export const REMINDER_OPTIONS = [
   [1, 'Every day'],
   [2, 'Every 2 days'],
@@ -189,10 +180,6 @@ export function reminderLabel(days) {
   return (REMINDER_OPTIONS.find(([d]) => d === days) || [, `Every ${days} days`])[1];
 }
 
-/**
- * <select> for the reminder frequency. With `groupDefault` set, the first option is
- * "Group default (…)" (value "group"), and `selected` null picks it.
- */
 export function reminderSelect(name, selected, { groupDefault = null } = {}) {
   const opts = REMINDER_OPTIONS.map(
     ([d, label]) => `<option value="${d}" ${selected === d ? 'selected' : ''}>${label}</option>`
@@ -203,7 +190,6 @@ export function reminderSelect(name, selected, { groupDefault = null } = {}) {
   return `<select class="input" name="${name}">${group}${opts}</select>`;
 }
 
-/** One-time error from a redirect (e.g. Google sign-in): read it, then drop it from the address bar. */
 export function takeAuthError() {
   const params = new URLSearchParams(location.search);
   const msg = params.get('auth_error');

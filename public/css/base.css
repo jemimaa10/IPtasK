@@ -8,7 +8,7 @@
   --text: #eef0f7;
   --text-2: #a3a9c2;
   --text-3: #6d7392;
-  --accent: #a8d8bc;        /* sage mint: buttons, highlights, active states */
+  --accent: #a8d8bc;
   --accent-rgb: 168, 216, 188;
   --accent-ink: #11201a;
   --violet: #8b6cff;
@@ -20,8 +20,8 @@
   --radius-sm: 10px;
   --shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
   --accent-hover: #bfe6cf;
-  --overlay: rgba(16, 18, 26, .94);      /* sticky headers, bottom nav */
-  --backdrop: rgba(3, 4, 8, .7);         /* behind modals */
+  --overlay: rgba(16, 18, 26, .94);
+  --backdrop: rgba(3, 4, 8, .7);
   --card-shadow: none;
   --revision-text: #b7a6ff;
   --page-bg: var(--bg);
@@ -30,7 +30,6 @@
   color-scheme: dark;
 }
 
-/* Light mode: sage mint on a soft green gradient, white cards. Dark mode is the default above. */
 :root[data-theme="light"] {
   --bg: #f9fcfa;
   --bg-2: rgba(255, 255, 255, .5);
@@ -95,7 +94,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 :root[data-theme="light"] .brand-mark .logo-on-light { display: block; }
 :root[data-theme="light"] .brand-mark .logo-on-dark { display: none; }
 .brand-name { font-size: 20px; }
-.brand-name b { color: #c6f432; font-weight: 700; } /* the logo's lime K */
+.brand-name b { color: #c6f432; font-weight: 700; }
 :root[data-theme="light"] .brand-name b { -webkit-text-stroke: 1.5px #10140a; paint-order: stroke fill; }
 
 .btn {

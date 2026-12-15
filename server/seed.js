@@ -1,4 +1,3 @@
-// Demo data: `npm run seed`. Safe to run more than once — skips if the demo users exist.
 import bcrypt from 'bcryptjs';
 import { one, run, tx, localDayNumber, closeDb } from './db.js';
 
@@ -29,7 +28,7 @@ await tx(async () => {
     await run('INSERT INTO group_members (group_id, user_id, role, joined_at) VALUES (?, ?, ?, ?)', groupId, id, role, now);
   }
 
-  const today = localDayNumber(); // first reminder tomorrow
+  const today = localDayNumber();
   const mission = (assignee, title, description, hoursLeft) =>
     run(`INSERT INTO missions (group_id, assignee_id, created_by, title, description, deadline, last_reminder_day, created_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,

@@ -77,7 +77,6 @@ function wrapLines(ctx, text, maxWidth) {
   return lines;
 }
 
-/** Render the quote card to a 1200×600 PNG, so it can be shared outside the app. */
 export async function downloadConfession(c, groupName = '') {
   const W = 1200;
   const H = 600;

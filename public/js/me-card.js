@@ -1,5 +1,3 @@
-// Discord-style card that pops up above the profile in the bottom-left of the sidebar:
-// photo, name and the three headline stats, plus shortcuts to the profile and Log out.
 import { api } from './api.js';
 import { store, app } from './state.js';
 import { esc, avatar, colorFor } from './ui.js';
@@ -59,7 +57,6 @@ export function toggleMeCard(anchor) {
     </div>`;
   document.body.appendChild(card);
 
-  // Above the profile row, lined up with the sidebar's left edge.
   const r = anchor.getBoundingClientRect();
   card.style.left = `${Math.max(8, r.left)}px`;
   card.style.bottom = `${Math.max(8, window.innerHeight - r.top + 8)}px`;

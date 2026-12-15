@@ -3,13 +3,8 @@ import { localDayNumber } from './time.js';
 
 const DAY = 24 * 3600_000;
 
-// Calendar day in the app's time zone (the server may run in UTC).
 const dayKey = (ts) => localDayNumber(ts);
 
-/**
- * Streak = consecutive calendar days with at least one proof upload.
- * Today not having one yet does not break it: the count starts from yesterday then.
- */
 export function streaks(timestamps, now = Date.now()) {
   const days = new Set(timestamps.map(dayKey));
   let current = 0;
@@ -55,7 +50,6 @@ export async function userStats(userId, now = Date.now()) {
     ...summarize(missions),
     confessions: await count('SELECT COUNT(*) AS c FROM confessions WHERE user_id = ?', userId),
     proofs: proofTimes.length,
-    // Work done for teammates: proofs this user approved, and proofs they sent back for revision.
     checkedForOthers: await count(
       `SELECT COUNT(DISTINCT r.proof_id) AS c FROM reviews r JOIN proofs p ON p.id = r.proof_id
        WHERE r.reviewer_id = ? AND r.type = 'checked' AND p.user_id != ?`, userId, userId
@@ -68,7 +62,6 @@ export async function userStats(userId, now = Date.now()) {
   };
 }
 
-/** Group ranking: most verified work first, fewest confessions as tie-breaker. */
 export async function groupLeaderboard(groupId, now = Date.now()) {
   const members = await all(
     `SELECT u.* FROM group_members gm JOIN users u ON u.id = gm.user_id WHERE gm.group_id = ?`,

@@ -36,7 +36,6 @@ export function openCreateGroup() {
   const form = modal.querySelector('form');
   form.querySelector('[data-close]').onclick = close;
 
-  // Optional photo, uploaded right after the group is created.
   let photo = null;
   let photoUrl = '';
   const paintPhoto = () => {

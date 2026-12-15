@@ -4,7 +4,6 @@ import { esc, avatar, toast } from '../ui.js';
 import { statsHtml } from './profile.js';
 import { labelCard, labelChips, bindLabelActions } from './labels.js';
 
-/** Someone's public profile: labels first, because everyone is meant to see them. */
 export function renderUser(view, route) {
   let alive = true;
   view.innerHTML = '<div class="loading"><span class="spinner"></span></div>';

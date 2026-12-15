@@ -9,12 +9,10 @@ const HOUR = 3600_000;
 const DAY = 24 * HOUR;
 export const FINAL_STATUSES = ['verified', 'failed', 'unverified'];
 
-/** End of the verification window. `group` is the mission's group (or any row with verify_grace_hours). */
 export function graceEnd(mission, group = mission) {
   return mission.deadline + group.verify_grace_hours * HOUR;
 }
 
-/** Everyone in the group except the person who did the work must check it. */
 export async function requiredReviewerIds(mission) {
   return (await all(
     'SELECT user_id FROM group_members WHERE group_id = ? AND user_id != ?',
@@ -26,13 +24,12 @@ export function latestProof(missionId) {
   return one('SELECT * FROM proofs WHERE mission_id = ? ORDER BY id DESC LIMIT 1', missionId);
 }
 
-/** Per reviewer: 'checked' | 'revision' | 'pending' for one proof. */
 export async function reviewStates(proofId, reviewerIds) {
   const rows = await all('SELECT * FROM reviews WHERE proof_id = ? ORDER BY id', proofId);
   const states = new Map(reviewerIds.map((id) => [id, { state: 'pending', reviews: [] }]));
   for (const r of rows) {
     const entry = states.get(r.reviewer_id);
-    if (!entry) continue; // reviewer left the group
+    if (!entry) continue;
     entry.reviews.push(r);
     if (r.type === 'checked') entry.state = 'checked';
     else if (entry.state !== 'checked') entry.state = 'revision';
@@ -40,7 +37,6 @@ export async function reviewStates(proofId, reviewerIds) {
   return states;
 }
 
-/** Recompute a non-final mission's status from its latest proof and reviews. */
 export async function refreshMissionStatus(missionId) {
   const mission = await one('SELECT * FROM missions WHERE id = ?', missionId);
   if (!mission || FINAL_STATUSES.includes(mission.status)) return mission;
@@ -99,7 +95,6 @@ export async function postConfession({ mission, userId, kind, targetUserId = nul
   }
   await emitToGroup(mission.group_id, 'feed:changed');
 
-  // The witty line is a bonus; post first, decorate when Gemini answers.
   background(
     roastLine({ kind, displayName: user.display_name, missionTitle: mission.title }).then(async (roast) => {
       await run('UPDATE confessions SET roast = ? WHERE id = ?', roast, confessionId);
@@ -118,17 +113,14 @@ function timeLeftText(ms) {
   return `${hours} hour${hours > 1 ? 's' : ''}`;
 }
 
-/** Allowed reminder frequencies, in days. 0 = no reminders. */
 export const REMINDER_CHOICES = [0, 1, 2, 3, 7];
 
-/** Returns a valid frequency, or `fallback` when the value is missing or not one of the choices. */
 export function parseReminderDays(value, fallback) {
   if (value === null || value === undefined || value === '') return fallback;
   const n = Number(value);
   return REMINDER_CHOICES.includes(n) ? n : fallback;
 }
 
-/** Called right after a mission is created: the first reminder comes one full interval later. */
 export async function markDailyReminderSent(missionId) {
   await run('UPDATE missions SET last_reminder_day = ? WHERE id = ?', localDayNumber(), missionId);
 }
@@ -141,7 +133,6 @@ export async function runScheduler() {
   try {
     const now = Date.now();
 
-    // 1. Deadline passed with no proof at all → assignee gets exposed.
     for (const m of await all("SELECT * FROM missions WHERE status = 'open' AND deadline <= ?", now)) {
       if (await latestProof(m.id)) {
         await refreshMissionStatus(m.id);
@@ -153,7 +144,6 @@ export async function runScheduler() {
       await postConfession({ mission: m, userId: m.assignee_id, kind: 'missed_deadline' });
     }
 
-    // 2. Verification window closed with missing checks → lazy reviewers AND the assignee get exposed.
     const closing = await all(
       `SELECT m.*, g.verify_grace_hours FROM missions m JOIN groups g ON g.id = m.group_id
        WHERE m.status IN ('submitted', 'revision')
@@ -182,7 +172,6 @@ export async function runScheduler() {
       });
     }
 
-    // 3. H-1: one day before the deadline.
     for (const m of await all(
       `SELECT * FROM missions WHERE status IN ('open', 'revision') AND h1_notified = 0
        AND deadline > ? AND deadline <= ?`,
@@ -199,7 +188,6 @@ export async function runScheduler() {
       });
     }
 
-    // 4. Reviewers: 12 hours before the verification window closes.
     const reviewWindow = await all(
       `SELECT m.*, g.verify_grace_hours FROM missions m JOIN groups g ON g.id = m.group_id
        WHERE m.status IN ('submitted', 'revision') AND m.reviewers_reminded = 0
@@ -222,11 +210,9 @@ export async function runScheduler() {
       }
     }
 
-    // Housekeeping: expired sessions, old live-update events.
     await run('DELETE FROM sessions WHERE expires_at <= ?', now);
     await pruneEvents(now);
 
-    // 5. Reminder for every unfinished jobdesk, at the mission's frequency (or the group's default).
     const today = localDayNumber(now);
     const EVERY = 'COALESCE(m.reminder_every_days, g.reminder_every_days)';
     for (const m of await all(

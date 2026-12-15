@@ -1,4 +1,3 @@
-// Scheduler rules from the README table, run against an in-memory Postgres (PGlite).
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -158,19 +157,17 @@ test('reminders follow the frequency: group default, per-mission override, and o
     );
 
   await run('UPDATE groups SET reminder_every_days = 2 WHERE id = ?', groupId);
-  await make('group-2d, 1 day ago', 1, null); // not yet
-  await make('group-2d, 2 days ago', 2, null); // due
-  await make('daily override, 1 day ago', 1, 1); // due
-  await make('weekly override, 3 days ago', 3, 7); // not yet
-  await make('off override, 9 days ago', 9, 0); // never
+  await make('group-2d, 1 day ago', 1, null);
+  await make('group-2d, 2 days ago', 2, null);
+  await make('daily override, 1 day ago', 1, 1);
+  await make('weekly override, 3 days ago', 3, 7);
+  await make('off override, 9 days ago', 9, 0);
   await runScheduler();
   assert.deepEqual((await reminded()).sort(), ['daily override, 1 day ago', 'group-2d, 2 days ago']);
 
-  // Running again the same day sends nothing new.
   await runScheduler();
   assert.equal((await reminded()).length, 2);
 
-  // Group switched off → missions following the group go quiet, overrides still fire.
   await exec('DELETE FROM notifications');
   await run('UPDATE missions SET last_reminder_day = ?', today - 30);
   await run('UPDATE groups SET reminder_every_days = 0 WHERE id = ?', groupId);
@@ -197,16 +194,16 @@ test('redeem needs every other member to approve; one reject closes the vote wit
   await runScheduler();
   const label = await one('SELECT * FROM labels WHERE user_id = ?', alice);
 
-  assert.equal((await castVote(1, leader, true)).status, 404); // no such vote yet
+  assert.equal((await castVote(1, leader, true)).status, 404);
   const first = await requestRedeem(label.id, alice, 'Maaf, aku janji lebih baik');
   assert.equal(first.status, 'open');
   assert.equal((await requestRedeem(label.id, alice)).error, 'A redeem vote is already running.');
-  assert.equal((await castVote(first.requestId, alice, true)).status, 403); // can't vote on yourself
+  assert.equal((await castVote(first.requestId, alice, true)).status, 403);
 
   assert.equal((await castVote(first.requestId, leader, true)).status, 'open');
   assert.equal((await castVote(first.requestId, bob, false)).status, 'rejected');
   assert.equal((await one('SELECT redeemed_at FROM labels WHERE id = ?', label.id)).redeemed_at, null);
-  assert.equal((await requestRedeem(label.id, alice)).status, 429); // cooldown
+  assert.equal((await requestRedeem(label.id, alice)).status, 429);
 
   await run("UPDATE redeem_requests SET closed_at = ? WHERE status = 'rejected'", Date.now() - 25 * HOUR);
   const second = await requestRedeem(label.id, alice);
@@ -254,10 +251,10 @@ test('live updates: users get their own events and those of groups they belong t
   const g2 = Number((await run('INSERT INTO groups (name, leader_id, created_at) VALUES (?, ?, ?)', 'Other', bob, Date.now())).lastInsertRowid);
   await emitToGroup(g2, 'feed:changed');
 
-  const forAlice = await eventsSince(alice, start, [groupId, g2]); // asks for g2 but is not a member
+  const forAlice = await eventsSince(alice, start, [groupId, g2]);
   assert.deepEqual(forAlice.map((e) => e.type), ['notification', 'message']);
   assert.equal(forAlice[1].payload.groupId, groupId);
-  assert.deepEqual((await eventsSince(alice, start)).map((e) => e.type), ['notification']); // no group open
+  assert.deepEqual((await eventsSince(alice, start)).map((e) => e.type), ['notification']);
   assert.equal((await eventsSince(alice, forAlice.at(-1).id, [groupId])).length, 0);
 
   await run('UPDATE events SET created_at = ?', Date.now() - 2 * DAY);
@@ -267,8 +264,8 @@ test('live updates: users get their own events and those of groups they belong t
 
 test('calendar days and dates follow Asia/Jakarta, whatever the server time zone', async () => {
   const { tzOffsetMs, formatDateTime } = await import('../server/time.js');
-  const lateNightWib = Date.UTC(2026, 10, 21, 16, 59); // 23:59 WIB
-  const justAfterMidnight = Date.UTC(2026, 10, 21, 17, 1); // 00:01 WIB next day
+  const lateNightWib = Date.UTC(2026, 10, 21, 16, 59);
+  const justAfterMidnight = Date.UTC(2026, 10, 21, 17, 1);
   assert.equal(tzOffsetMs(lateNightWib), 7 * HOUR);
   assert.equal(localDayNumber(justAfterMidnight) - localDayNumber(lateNightWib), 1);
   assert.equal(formatDateTime(lateNightWib), '21 Nov 2026, 23:59');

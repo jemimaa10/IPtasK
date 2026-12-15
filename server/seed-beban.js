@@ -1,10 +1,3 @@
-// Showcase for "Beban <group>" labels: `npm run seed:beban`. Safe to run more than once.
-//
-//   budi    — carries two labels: one with a redeem vote in progress, one without
-//   sari    — leader of "RPL Kelompok 5", already approved Budi's redeem
-//   rizky   — has NOT voted yet: log in as rizky to approve or reject
-//   putri   — leader of "Kewirausahaan B"
-// Password for all: demo123
 import bcrypt from 'bcryptjs';
 import { one, run, tx, localDayNumber, closeDb } from './db.js';
 import { labelForMissedMission, requestRedeem, castVote } from './labels.js';
@@ -46,7 +39,6 @@ async function mission(groupId, assignee, creator, title, description, deadline,
   return one('SELECT * FROM missions WHERE id = ?', id);
 }
 
-/** What the scheduler does when a deadline passes without proof. */
 async function missDeadline(m, roast) {
   await run(
     `INSERT INTO confessions (group_id, mission_id, user_id, kind, quote, roast, created_at)
@@ -54,7 +46,6 @@ async function missDeadline(m, roast) {
     m.group_id, m.id, m.assignee_id, "this user didn't finish the job by the deadline", roast, m.deadline + 60_000
   );
   await labelForMissedMission(m);
-  // Backdate so the showcase reads like it happened at the deadline, not when the seed ran.
   await run(
     'UPDATE labels SET created_at = LEAST(created_at, ?) WHERE user_id = ? AND group_id = ? AND redeemed_at IS NULL',
     m.deadline + 60_000, m.assignee_id, m.group_id
@@ -68,7 +59,6 @@ await tx(async () => {
   const rizky = await user('rizky', 'Rizky Hidayat');
   const putri = await user('putri', 'Putri Amelia');
 
-  // Group 1: Budi missed two jobdesks → "Beban RPL Kelompok 5" ×2, redeem vote half-way.
   const rpl = await group('RPL Kelompok 5', 'Tugas besar Rekayasa Perangkat Lunak — sistem informasi perpustakaan', sari, [rizky, budi]);
   await mission(rpl, sari, sari, 'Bab 1 — Pendahuluan', 'Latar belakang, rumusan masalah, tujuan.', now - 9 * DAY, 'verified');
   await mission(rpl, rizky, sari, 'ERD dan normalisasi 3NF', 'ERD final + tabel normalisasi, export PNG.', now - 8 * DAY, 'verified');
@@ -92,11 +82,10 @@ await tx(async () => {
 
   const rplLabel = await one('SELECT id FROM labels WHERE user_id = ? AND group_id = ?', budi, rpl);
   const { requestId } = await requestRedeem(rplLabel.id, budi, 'Maaf ya guys, minggu lalu aku sakit. Bab 3 dan revisi use case sudah aku selesaikan dan upload di drive. Aku janji testing black box tepat waktu.');
-  await castVote(requestId, sari, true); // Rizky has not voted yet.
+  await castVote(requestId, sari, true);
   await run('UPDATE redeem_requests SET created_at = ? WHERE id = ?', now - DAY, requestId);
   await run('UPDATE redeem_votes SET created_at = ? WHERE request_id = ?', now - 20 * HOUR, requestId);
 
-  // Group 2: another label, no redeem vote yet → Budi can press "Ask for redeem".
   const kwu = await group('Kewirausahaan B', 'Proyek usaha minuman kekinian', putri, [budi, rizky]);
   await mission(kwu, putri, putri, 'Business model canvas', 'BMC lengkap 9 blok.', now - 10 * DAY, 'verified');
   await missDeadline(

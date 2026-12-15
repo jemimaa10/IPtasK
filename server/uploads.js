@@ -1,6 +1,3 @@
-// Avatars and proof files. Stored in Supabase Storage when SUPABASE_URL + SUPABASE_SERVICE_KEY are set
-// (one private bucket; the server streams files so it can keep checking who may see them),
-// otherwise in the local uploads/ folder.
 import multer from 'multer';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -18,13 +15,11 @@ if (storageMode === 'disk') for (const kind of [AVATARS, PROOFS]) fs.mkdirSync(d
 const BLOCKED_EXT = /\.(exe|bat|cmd|sh|msi|com|scr|js|html?|svg)$/i;
 const rejected = (message) => Object.assign(new Error(message), { status: 400 });
 
-/** A random, unguessable file name that keeps a safe extension. */
 export function newFileName(originalName) {
   const ext = path.extname(originalName).toLowerCase().replace(/[^.a-z0-9]/g, '').slice(0, 10);
   return `${Date.now()}-${crypto.randomBytes(8).toString('hex')}${ext}`;
 }
 
-// Files are held in memory until the request is validated, then saved with saveUploads().
 export const avatarUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 3 * 1024 * 1024 },
@@ -34,22 +29,18 @@ export const avatarUpload = multer({
 
 export const proofUpload = multer({
   storage: multer.memoryStorage(),
-  // 4 MB: serverless hosts reject request bodies over ~4.5 MB. The app shrinks photos before uploading.
   limits: { fileSize: 4 * 1024 * 1024, files: 6 },
   fileFilter: (_req, file, cb) =>
     cb(BLOCKED_EXT.test(file.originalname) ? rejected(`"${file.originalname}" is not an allowed file type.`) : null, true),
 });
 
-// ---------- Supabase Storage (REST API) ----------
 
 function supabaseHeaders(extra = {}) {
-  // Legacy service_role keys are JWTs and also go in Authorization; the newer sb_secret_… keys only use apikey.
   const auth = SUPABASE_SERVICE_KEY.startsWith('eyJ') ? { Authorization: `Bearer ${SUPABASE_SERVICE_KEY}` } : {};
   return { apikey: SUPABASE_SERVICE_KEY, ...auth, ...extra };
 }
 const objectUrl = (kind, name) => `${SUPABASE_URL}/storage/v1/object/${STORAGE_BUCKET}/${kind}/${encodeURIComponent(name)}`;
 
-/** Creates the private bucket on first start. */
 export async function initStorage() {
   if (storageMode !== 'supabase') return;
   const resp = await fetch(`${SUPABASE_URL}/storage/v1/bucket`, {
@@ -63,9 +54,7 @@ export async function initStorage() {
   throw new Error(`Supabase Storage: could not create bucket "${STORAGE_BUCKET}" (${resp.status}): ${text}`);
 }
 
-// ---------- shared API ----------
 
-/** Saves one file's bytes under kind/name. */
 export async function saveFile(kind, name, buffer, mime) {
   if (storageMode === 'disk') {
     await fs.promises.writeFile(path.join(dirFor(kind), name), buffer);
@@ -79,7 +68,6 @@ export async function saveFile(kind, name, buffer, mime) {
   if (!resp.ok) throw new Error(`Upload to storage failed (${resp.status}): ${await resp.text()}`);
 }
 
-/** Saves multer's in-memory files and sets file.filename on each. Removes what was saved if one fails. */
 export async function saveUploads(kind, files) {
   const saved = [];
   try {
@@ -94,7 +82,6 @@ export async function saveUploads(kind, files) {
   }
 }
 
-/** Deletes a file in the background; a missing file is fine. */
 export function removeFile(kind, name) {
   if (!name) return;
   const safe = path.basename(name);
@@ -109,10 +96,6 @@ export function removeFile(kind, name) {
   }).catch((err) => console.error('[storage] delete failed:', err.message));
 }
 
-/**
- * Streams kind/name to the response (with Range support for video), after the caller has set
- * Content-Type / Content-Disposition. Sends 404 if the file is gone.
- */
 export async function sendStoredFile(req, res, kind, name, { maxAge = 0 } = {}) {
   const safe = path.basename(name);
   if (maxAge) res.setHeader('Cache-Control', `private, max-age=${maxAge}`);

@@ -24,7 +24,6 @@
 .hero .proof { margin-top: 28px; display: flex; gap: 22px; color: var(--text-3); font-size: 13px; flex-wrap: wrap; }
 .hero .proof b { color: var(--text); font-size: 15px; display: block; }
 
-/* mock UI */
 .mock { position: relative; }
 .mock-card { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 20px; box-shadow: var(--shadow); padding: 18px; }
 .mock-tweet { display: flex; gap: 12px; }
@@ -143,7 +142,6 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
   .hero { padding-top: 48px; }
   .mock-notif { left: 0; }
   .mock-quote { right: 0; width: 88%; }
-  /* Keep "Log in" on phones: the installed app opens here first, and existing members need it. */
   .l-nav .wrap { gap: 12px; }
   .l-nav .cta { gap: 6px; }
   .l-nav .cta .btn { padding: 8px 12px; font-size: 13px; }

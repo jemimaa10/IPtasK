@@ -1,8 +1,3 @@
-// Live updates for open pages. Events are rows in the `events` table; each open page long-polls
-// GET /api/events (see routes/events.js). Works on serverless hosts, where a socket cannot stay open.
-//
-//   emitToUser(userId, type, payload)    → that user's open pages
-//   emitToGroup(groupId, type, payload)  → pages that currently show that group
 import { one, all, run } from './db.js';
 
 export const EVENT_TYPES = ['notification', 'message', 'feed:changed', 'missions:changed', 'group:changed', 'group:deleted', 'invites:changed'];
@@ -26,12 +21,10 @@ export async function notify(userId, { type, title, body = '', link = null, acto
   await emitToUser(userId, 'notification', { id: Number(info.lastInsertRowid), type, title, body, link });
 }
 
-/** Newest event id, where a page that just opened starts listening. */
 export async function latestEventId() {
   return (await one('SELECT MAX(id) AS id FROM events'))?.id ?? 0;
 }
 
-/** Events after `since` for this user and for those of `groupIds` the user is a member of. */
 export async function eventsSince(userId, since, groupIds = []) {
   const mine = groupIds.length
     ? (await all(
@@ -47,7 +40,6 @@ export async function eventsSince(userId, since, groupIds = []) {
   return rows.map((r) => ({ id: r.id, type: r.type, payload: JSON.parse(r.payload) }));
 }
 
-/** Housekeeping: pages that were closed for more than a day reload everything anyway. */
 export async function pruneEvents(now = Date.now()) {
   await run('DELETE FROM events WHERE created_at < ?', now - 24 * 3600_000);
 }

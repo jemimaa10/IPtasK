@@ -1,4 +1,3 @@
-/* ---------- shell ---------- */
 .shell { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 100vh; }
 .shell > div { min-width: 0; }
 .sidebar {
@@ -61,7 +60,6 @@ main#view { min-width: 0; }
 .section-title { font-family: var(--font-display); font-size: 18px; margin: 0 0 12px; display: flex; align-items: center; gap: 10px; }
 .section-title .count { font-size: 12px; color: var(--text-3); font-family: var(--font); font-weight: 500; }
 
-/* ---------- avatars ---------- */
 .avatar {
   border-radius: 50%;
   flex-shrink: 0;
@@ -77,7 +75,6 @@ main#view { min-width: 0; }
 .avatar-stack .avatar { border: 2px solid var(--bg); margin-left: -8px; }
 .avatar-stack .avatar:first-child { margin-left: 0; }
 
-/* ---------- cards & lists ---------- */
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--card-shadow); }
 .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
 .group-card { text-decoration: none; display: flex; flex-direction: column; gap: 12px; transition: border-color .15s, transform .15s; }
@@ -106,7 +103,6 @@ main#view { min-width: 0; }
 .pill.failed, .pill.unverified { color: var(--red); border-color: rgba(255, 77, 109, .4); background: rgba(255, 77, 109, .08); }
 .pill.leader { color: var(--accent); border-color: rgba(var(--accent-rgb), .35); background: rgba(var(--accent-rgb), .07); }
 
-/* ---------- mission rows ---------- */
 .mission { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; }
 .mission + .mission { border-top: 1px solid var(--border); }
 .mission-main { flex: 1; min-width: 0; }
@@ -125,14 +121,12 @@ main#view { min-width: 0; }
 .progress > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
 .progress-label { font-size: 12px; color: var(--text-3); white-space: nowrap; }
 
-/* ---------- stories ---------- */
 .stories { display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: thin; }
 .story { background: none; border: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 72px; flex-shrink: 0; color: var(--text-2); font-size: 12px; }
 .story-ring { padding: 3px; border-radius: 50%; background: conic-gradient(var(--red), var(--amber), var(--red)); }
 .story-ring .avatar { border: 3px solid var(--bg); }
 .story span { max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* ---------- group page ---------- */
 .group-header { position: sticky; top: 0; z-index: 5; background: var(--overlay); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
 .group-header-inner { max-width: 920px; margin: 0 auto; padding: 18px 28px 0; }
 .group-title-row { display: flex; align-items: center; gap: 14px; }
@@ -148,7 +142,6 @@ main#view { min-width: 0; }
 .tabs a.active { color: var(--text); border-bottom-color: var(--accent); }
 .group-body { max-width: 920px; margin: 0 auto; padding: 24px 28px 80px; }
 
-/* ---------- chat ---------- */
 .chat { display: flex; flex-direction: column; height: calc(100vh - 118px); max-width: 920px; margin: 0 auto; }
 .chat-scroll { flex: 1; overflow-y: auto; padding: 20px 28px; display: flex; flex-direction: column; gap: 2px; }
 .msg { display: flex; gap: 10px; align-items: flex-end; max-width: 78%; }
@@ -162,7 +155,6 @@ main#view { min-width: 0; }
 .msg .avatar-slot { width: 30px; flex-shrink: 0; }
 .chat-day { align-self: center; font-size: 11px; color: var(--text-3); padding: 14px 0 6px; text-transform: uppercase; letter-spacing: .08em; }
 .composer { display: flex; align-items: flex-end; gap: 8px; padding: 10px 28px 14px; border-top: 1px solid var(--border); background: var(--bg); }
-/* One line to start with; grows with the text (group-chat.js) up to 140px, then scrolls. */
 .composer textarea.input { flex: 1; resize: none; min-height: 0; height: 42px; max-height: 140px; padding: 10px 16px; line-height: 20px; border-radius: 21px; overflow-y: auto; }
 .composer-send {
   flex: none; width: 42px; height: 42px; border-radius: 50%; border: 0; cursor: pointer;
@@ -174,7 +166,6 @@ main#view { min-width: 0; }
 .composer-send:active { transform: scale(.94); }
 .composer-send:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* ---------- forms ---------- */
 .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
 .field label { font-size: 13px; font-weight: 600; color: var(--text-2); }
 .field small { color: var(--text-3); font-size: 12px; }
@@ -193,7 +184,6 @@ textarea.input { min-height: 90px; resize: vertical; }
 .row > * { flex: 1; }
 .form-error { color: var(--red); font-size: 13px; min-height: 18px; margin: 4px 0 10px; }
 
-/* ---------- feed (proof tweets) ---------- */
 .feed { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
 .tweet { display: flex; gap: 12px; padding: 18px; background: var(--surface); }
 .tweet + .tweet { border-top: 1px solid var(--border); }
@@ -248,7 +238,6 @@ textarea.input { min-height: 90px; resize: vertical; }
 .proof-composer .prompt { flex: 1; color: var(--text-3); cursor: pointer; padding: 12px 16px; border-radius: 999px; background: var(--bg-2); border: 1px solid var(--border); text-align: left; }
 .proof-composer .prompt:hover { border-color: var(--border-strong); color: var(--text-2); }
 
-/* ---------- confession quote card (Discord "make it a quote" style) ---------- */
 .quote-card {
   margin-top: 12px;
   position: relative;
@@ -271,7 +260,6 @@ textarea.input { min-height: 90px; resize: vertical; }
 .quote-meta { position: absolute; right: 12px; bottom: 9px; font-size: 10px; color: #5c5c5c; letter-spacing: .04em; }
 .quote-actions { display: flex; gap: 8px; margin-top: 10px; }
 
-/* ---------- modal ---------- */
 .modal-backdrop {
   position: fixed; inset: 0; z-index: 50;
   background: var(--backdrop); backdrop-filter: blur(4px);
@@ -310,7 +298,6 @@ textarea.input { min-height: 90px; resize: vertical; }
 .ai-table .input { padding: 7px 9px; font-size: 13px; }
 .ai-table textarea.input { min-height: 54px; }
 
-/* ---------- notifications ---------- */
 .notif { display: flex; gap: 12px; padding: 14px 16px; text-decoration: none; cursor: pointer; align-items: flex-start; }
 .notif + .notif { border-top: 1px solid var(--border); }
 .notif:hover { background: var(--surface-2); }
@@ -321,7 +308,6 @@ textarea.input { min-height: 90px; resize: vertical; }
 .notif p { margin: 2px 0 0; color: var(--text-2); font-size: 14px; white-space: pre-wrap; }
 .notif time { font-size: 12px; color: var(--text-3); }
 
-/* ---------- toast ---------- */
 #toasts { position: fixed; right: 20px; bottom: 20px; z-index: 60; display: flex; flex-direction: column; gap: 10px; max-width: 360px; }
 .toast {
   background: var(--surface-2); border: 1px solid var(--border-strong); border-left: 4px solid var(--accent);
@@ -332,7 +318,6 @@ textarea.input { min-height: 90px; resize: vertical; }
 .toast b { display: block; }
 .toast span { color: var(--text-2); font-size: 13px; }
 
-/* ---------- auth ---------- */
 .auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at 20% 10%, rgba(139, 108, 255, .18), transparent 40%), radial-gradient(circle at 85% 90%, rgba(var(--accent-rgb), .1), transparent 40%), var(--bg); }
 .auth-card { width: 100%; max-width: 400px; }
 .auth-card .brand { margin-bottom: 24px; }
@@ -361,7 +346,6 @@ textarea.input { min-height: 90px; resize: vertical; }
 .rule-box b { color: var(--text); }
 .rule-box ul { margin: 6px 0 0; padding-left: 18px; }
 
-/* ---------- responsive ---------- */
 @media (max-width: 860px) {
   .shell { grid-template-columns: minmax(0, 1fr); }
   .sidebar { display: none; }
@@ -374,7 +358,6 @@ textarea.input { min-height: 90px; resize: vertical; }
   .page, .group-body { padding: 20px 16px 80px; }
   .group-header { top: 62px; }
   .group-header-inner { padding: 14px 16px 0; }
-  /* Chat fills exactly the space between the top bar and the bottom nav, whatever the header height. */
   main#view:has(.chat) {
     display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0;
     height: calc(100vh - 62px - var(--bottom-nav-h));
@@ -386,16 +369,13 @@ textarea.input { min-height: 90px; resize: vertical; }
   .chat-scroll { padding: 16px; }
   .composer { padding: 8px 12px 10px; }
 }
-/* Tablets in portrait keep the bottom nav, but have room for desktop-style rows and wider padding. */
 @media (min-width: 601px) and (max-width: 860px) {
   .page, .group-body { padding: 28px 28px 88px; }
   .group-header-inner { padding: 18px 28px 0; }
   .chat-scroll { padding: 20px 28px; }
   .composer { padding: 10px 28px 14px; }
-  /* Keep the five tabs close together instead of spread across the whole width. */
   nav.bottom-nav { padding-inline: max(6px, calc((100% - 560px) / 2)); }
 }
-/* Phones only: stack rows and compact cards. */
 @media (max-width: 600px) {
   .msg { max-width: 90%; }
   .mission { flex-direction: column; }
@@ -414,7 +394,6 @@ textarea.input { min-height: 90px; resize: vertical; }
   .ai-table td { border: 0; padding: 0; }
 }
 
-/* ---------- stats, leaderboard, recovery ---------- */
 .stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
 .stat b { font-family: var(--font-display); font-size: 24px; line-height: 1.2; }
@@ -437,7 +416,6 @@ textarea.input { min-height: 90px; resize: vertical; }
 .owner-wait { margin-top: 12px; padding: 10px 12px; border-radius: 12px; font-size: 13px; color: var(--text-2); background: var(--bg-2); border: 1px dashed var(--border-strong); }
 .owner-wait .countdown { display: block; margin-top: 4px; font-size: 12px; }
 
-/* ---------- mobile bottom navigation ---------- */
 :root { --bottom-nav-h: calc(64px + env(safe-area-inset-bottom, 0px)); }
 .bottom-nav {
   display: none;
@@ -469,7 +447,6 @@ textarea.input { min-height: 90px; resize: vertical; }
   box-shadow: 3px 3px 0 var(--violet); transform: rotate(-6deg);
 }
 
-/* Bottom sheet (group switcher on phones). */
 .sheet-list { display: flex; flex-direction: column; gap: 2px; margin: 12px 0 16px; max-height: 50vh; overflow-y: auto; }
 .sheet .btn-block svg { width: 18px; height: 18px; }
 .sheet .btn-block { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
@@ -484,7 +461,6 @@ textarea.input { min-height: 90px; resize: vertical; }
 }
 @keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 
-/* ---------- "Beban" labels & redeem votes ---------- */
 .user-link { text-decoration: none; color: inherit; }
 .user-link:hover b { text-decoration: underline; }
 .beban-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 2px 6px; vertical-align: middle; }
@@ -515,7 +491,6 @@ textarea.input { min-height: 90px; resize: vertical; }
 .public-head p { margin: 2px 0 0; color: var(--text-3); }
 .public-head p a { color: var(--accent); }
 
-/* ---------- Google sign-in ---------- */
 .btn-google { display: inline-flex; align-items: center; justify-content: center; gap: 10px; background: #fff; color: #1f1f1f; border-color: #dadce0; text-decoration: none; font-weight: 600; }
 .btn-google:hover { background: #f3f4f6; color: #1f1f1f; }
 .btn-google svg { width: 20px; height: 20px; flex: none; }
@@ -524,7 +499,6 @@ textarea.input { min-height: 90px; resize: vertical; }
 .google-card p { margin: 0 0 12px; color: var(--text-2); }
 .google-card .btn-google { width: auto; }
 
-/* ---------- Profile photo editor ---------- */
 .crop-modal { max-width: 360px; }
 .crop-stage { position: relative; width: 280px; max-width: 100%; aspect-ratio: 1; margin: 0 auto 14px; border-radius: 14px; overflow: hidden; background: #000; cursor: grab; touch-action: none; user-select: none; outline: none; }
 .crop-stage:active { cursor: grabbing; }
@@ -547,7 +521,6 @@ textarea.input { min-height: 90px; resize: vertical; }
 .stat-fact b { color: var(--text-2); font-weight: 600; }
 .stat-fact.red b { color: var(--red, #ff5c7a); }
 
-/* ---------- light mode layout ---------- */
 :root[data-theme="light"] .tweet,
 :root[data-theme="light"] .stat,
 :root[data-theme="light"] .beban-card { box-shadow: var(--card-shadow); }
@@ -557,7 +530,6 @@ textarea.input { min-height: 90px; resize: vertical; }
 :root[data-theme="light"] .nav a:hover,
 :root[data-theme="light"] .group-link:hover { background: rgba(255, 255, 255, .7); }
 @media (min-width: 861px) {
-  /* Both themes: the sidebar sits on the page background and the content is a rounded panel that scrolls on its own. */
   :root:not([data-theme="light"]) body { background: var(--bg-2); }
   .shell { height: 100vh; overflow: hidden; }
   .sidebar { background: transparent; border-right-color: transparent; }
@@ -578,7 +550,6 @@ textarea.input { min-height: 90px; resize: vertical; }
   .chat { height: calc(100vh - 144px); }
 }
 
-/* ---------- theme switch (Home) ---------- */
 .theme-switch {
   position: relative; width: 68px; height: 36px; padding: 0; flex: none;
   border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface-2);
@@ -595,21 +566,17 @@ textarea.input { min-height: 90px; resize: vertical; }
 .theme-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .home-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
-/* Profile: Log out sits at the bottom right, in red */
 .profile-logout { display: flex; justify-content: flex-end; margin-top: 28px; }
 .btn-logout { background: var(--red); border-color: var(--red); color: #fff; }
 .btn-logout:hover { background: #e83a5c; border-color: #e83a5c; color: #fff; }
 
-/* ---------- group photo ---------- */
 img.group-dot { object-fit: cover; background: var(--surface-2); }
 
-/* Square crop frame for group photos. */
 .crop-group .crop-mask { border-radius: 22%; }
 .crop-group .crop-big { border-radius: 22%; }
 .crop-group .crop-sample img { border-radius: 8px; }
 .crop-group .crop-sample.small img { border-radius: 6px; }
 
-/* Group header: the leader taps the photo to change it. */
 .group-photo-edit { position: relative; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 12px; flex: none; }
 .group-photo-edit .cam {
   position: absolute; right: -5px; bottom: -5px; width: 20px; height: 20px; border-radius: 50%;
@@ -618,7 +585,6 @@ img.group-dot { object-fit: cover; background: var(--surface-2); }
 .group-photo-edit .cam svg { width: 12px; height: 12px; }
 .group-photo-edit:hover .group-dot { filter: brightness(.9); }
 .group-photo-edit:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-/* Create group: optional photo. */
 .cg-photo {
   width: 100%; display: flex; align-items: center; gap: 14px; margin-bottom: 18px; padding: 12px;
   border: 1px dashed var(--border-strong); border-radius: 14px; background: none; cursor: pointer; text-align: left; font: inherit; color: var(--text);
@@ -633,7 +599,6 @@ img.group-dot { object-fit: cover; background: var(--surface-2); }
 }
 .cg-dot img { width: 100%; height: 100%; object-fit: cover; }
 
-/* ---------- profile card (sidebar, bottom left) ---------- */
 .me-btn {
   flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 6px; margin: -6px 0 -6px -6px;
   background: none; border: 0; border-radius: 12px; cursor: pointer; font: inherit; color: inherit; text-align: left;
@@ -672,6 +637,5 @@ img.group-dot { object-fit: cover; background: var(--surface-2); }
 }
 .me-card-logout:hover { background: rgba(255, 77, 109, .1); }
 
-/* Phones: the bottom navigation hides while the keyboard is open (keyboard.js). */
 :root.kb-open { --bottom-nav-h: 0px; }
 :root.kb-open .bottom-nav { display: none !important; }

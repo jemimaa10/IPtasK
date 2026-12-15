@@ -1,4 +1,3 @@
-// "Beban <group>" labels and redeem votes: shared by the profile pages and the group Members tab.
 import { api } from '../api.js';
 import { store } from '../state.js';
 import { $$, esc, avatar, timeAgo, fmtDate, openModal, toast, busy } from '../ui.js';
@@ -8,7 +7,6 @@ export function labelChip(label) {
   return `<span class="beban-chip" title="Missed: ${esc(label.reason)}">🏷️ ${esc(label.text)}${times}</span>`;
 }
 
-/** Small chips next to a user's name, for every active label they carry. */
 export function labelChips(labels) {
   return labels.length ? `<span class="beban-chips">${labels.map(labelChip).join('')}</span>` : '';
 }
@@ -44,10 +42,6 @@ function voteBox(label) {
     </div>`;
 }
 
-/**
- * Full label card. `showGroup` adds a link to the group; the owner gets the "Ask for redeem" button,
- * group members get the vote buttons.
- */
 export function labelCard(label, { showOwner = false } = {}) {
   const isOwner = label.user.id === store.me.id;
   const waitUntil = label.retryAt && label.retryAt > Date.now() ? label.retryAt : null;
@@ -72,7 +66,6 @@ export function labelCard(label, { showOwner = false } = {}) {
     </div>`;
 }
 
-/** Wire the redeem/vote buttons inside `root`; `onChange` reloads whatever shows the labels. */
 export function bindLabelActions(root, onChange) {
   $$('[data-vote]', root).forEach((b) => (b.onclick = () => busy(b, async () => {
     try {

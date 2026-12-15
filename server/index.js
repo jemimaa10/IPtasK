@@ -1,4 +1,3 @@
-// Local / always-on server: `npm start`. On Vercel, api/index.js serves the same app instead.
 import http from 'node:http';
 import { PORT, SCHEDULER_INTERVAL_MS, GEMINI_MODELS, IS_PROD } from './config.js';
 import { driver } from './db.js';

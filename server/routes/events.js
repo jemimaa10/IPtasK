@@ -1,6 +1,3 @@
-// GET /api/events?since=<id>&groups=1,2 — long poll for live updates.
-// Answers as soon as there is something newer than `since`, or after ~20 s with nothing.
-// `since` missing → answers at once with the current cursor, where the page starts listening.
 import { Router } from '../router.js';
 import { requireAuth } from '../auth.js';
 import { eventsSince, latestEventId } from '../realtime.js';
@@ -18,7 +15,6 @@ router.get('/events', requireAuth, async (req, res) => {
     .split(',').map(Number).filter((n) => Number.isInteger(n) && n > 0).slice(0, 20);
 
   let closed = false;
-  // The page went away (navigation, closed tab): stop polling the database for it.
   res.on('close', () => { if (!res.writableEnded) closed = true; });
   const until = Date.now() + HOLD_MS;
   for (;;) {
